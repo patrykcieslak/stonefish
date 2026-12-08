@@ -19,7 +19,7 @@
 //  AcousticModem.cpp
 //  Stonefish
 //
-//  Created by Patryk CieÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âºlak on 26/02/2020.
+//  Created by Patryk Cieślak on 26/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 

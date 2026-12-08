@@ -19,7 +19,7 @@
 //  SimpleUSBL.cpp
 //  Stonefish
 //
-//  Created by Patryk CieÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Âºlak on 25/02/2020.
+//  Created by Patryk Cieślak on 25/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 

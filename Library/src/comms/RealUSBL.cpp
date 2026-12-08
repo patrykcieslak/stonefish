@@ -19,7 +19,7 @@
 //  RealUSBL.cpp
 //  Stonefish
 //
-//  Created by Patryk CieÃ…â€ºlak on 21/12/2020.
+//  Created by Patryk Cieślak on 21/12/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
