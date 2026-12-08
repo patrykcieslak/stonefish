@@ -34,6 +34,9 @@ namespace sf
     {
         Vector3 txPosition;
         Scalar travelled;
+        Scalar propagationTime {0};
+        Scalar outboundTime {0};
+        bool profiled {false};
     };
     
     //! An abstract class representing an acoustic modem.

@@ -72,6 +72,7 @@ if(BUILD_TESTS)
             SHADER_DIR_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/Library/shaders/\"
         )
     endif()
+    enable_testing()
     add_subdirectory(Tests)
 else()
     # Create shared library to be installed system-wide

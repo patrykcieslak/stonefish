@@ -41,3 +41,19 @@ target_link_libraries(LinkSensorPlugin PRIVATE Stonefish_test)
 
 add_library(LinkActuatorPlugin SHARED ParserTest/LinkActuatorPlugin.cpp)
 target_link_libraries(LinkActuatorPlugin PRIVATE Stonefish_test)
+add_executable(SimpleUSBLCalibration SimpleUSBLCalibration.cpp)
+target_link_libraries(SimpleUSBLCalibration Stonefish_test)
+add_test(NAME SimpleUSBLCalibration COMMAND SimpleUSBLCalibration)
+
+add_executable(AcousticProfile AcousticProfile.cpp)
+target_link_libraries(AcousticProfile Stonefish_test)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME AcousticProfileRanging COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/acoustic_profile_test.py $<TARGET_FILE:AcousticProfile>
+        ${CMAKE_CURRENT_SOURCE_DIR}/Data/acoustic_profile.scn)
+endif()
+
+add_executable(EmptyAcousticProfile EmptyAcousticProfile.cpp)
+target_link_libraries(EmptyAcousticProfile Stonefish_test)
+add_test(NAME EmptyAcousticProfile COMMAND EmptyAcousticProfile)

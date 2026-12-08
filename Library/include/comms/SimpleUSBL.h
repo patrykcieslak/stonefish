@@ -71,6 +71,7 @@ namespace sf
         static std::unique_ptr<SimpleUSBL> Construct(std::string_view uniqueName, uint64_t deviceId, ConstructInfo& info);
     
     private:
+        Scalar receiverSoundSpeed_ {SOUND_VELOCITY_WATER};
         Scalar rangeRes_;
         Scalar angleRes_;
         std::normal_distribution<Scalar> noiseRange_;

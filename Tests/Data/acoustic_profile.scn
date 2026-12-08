@@ -1,0 +1,19 @@
+<scenario>
+  <environment><ned latitude="0" longitude="0"/><ocean>
+    <sound_speed_profile>
+      <point depth="20" speed="1450"/>
+      <point depth="80" speed="1500"/>
+    </sound_speed_profile>
+  </ocean></environment>
+  <materials><material name="steel" density="7800" restitution="0.1"/></materials>
+  <comm name="receiver" type="simple_usbl" device_id="1">
+    <specs min_vertical_fov="0" max_vertical_fov="360" range="5000" receiver_sound_speed="1500"/>
+    <connect device_id="2" occlusion_test="false"/>
+    <world_transform xyz="0 0 20" rpy="0 0 0"/>
+  </comm>
+  <comm name="beacon" type="acoustic_modem" device_id="2">
+    <specs min_vertical_fov="0" max_vertical_fov="360" range="5000"/>
+    <connect device_id="1" occlusion_test="false"/>
+    <world_transform xyz="80 0 80" rpy="0 0 0"/>
+  </comm>
+</scenario>
