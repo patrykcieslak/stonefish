@@ -19,7 +19,7 @@
 //  RealUSBL.cpp
 //  Stonefish
 //
-//  Created by Patryk Cieślak on 21/12/2020.
+//  Created by Patryk CieÃ…â€ºlak on 21/12/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
@@ -67,7 +67,7 @@ void RealUSBL::ProcessMessages()
             Vector3 dO = dT.getOrigin();
             Vector3 dir = GetDeviceFrame().getBasis().inverse() * ((cO - dO).normalized()); //Direction in device frame
             Scalar slantRange = msg->travelled/Scalar(2); //Distance to node is half of the full travelled distance
-            Scalar t = msg->timeStamp + slantRange/SOUND_VELOCITY_WATER;
+            Scalar t = msg->timeStamp + (msg->profiled ? msg->outboundTime : slantRange/SOUND_VELOCITY_WATER);
             
             //Find plane coordinates
             Scalar xLocal = CalcModel(slantRange, btAngle(dir, VX()));

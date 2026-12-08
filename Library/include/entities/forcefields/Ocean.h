@@ -162,7 +162,14 @@ namespace sf
         //! A method implementing the rendering of the ocean force field.
         std::vector<Renderable> Render(const std::vector<std::unique_ptr<Actuator, ActuatorDeleter>>& act);
         
+        // Positive-down NED depths from mean surface; endpoints extend as constants.
+        // Returns an empty string on success, or a configuration diagnostic.
+        std::string SetSoundSpeedProfile(std::vector<std::pair<Scalar, Scalar>> points);
+        bool HasSoundSpeedProfile() const { return !soundSpeedProfile_.empty(); }
+        // Advance along a straight segment up to maxTime; return distance and physical time.
+        std::pair<Scalar, Scalar> AdvanceSound(const Vector3& start, const Vector3& end, Scalar maxTime) const;
     private:
+        std::vector<std::pair<Scalar, Scalar>> soundSpeedProfile_;
         Fluid liquid_;
         std::vector<std::unique_ptr<VelocityField>> velocityFields_;
         std::unique_ptr<OpenGLOcean> glOcean_;

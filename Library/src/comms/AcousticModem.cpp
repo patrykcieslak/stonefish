@@ -19,13 +19,14 @@
 //  AcousticModem.cpp
 //  Stonefish
 //
-//  Created by Patryk Cieślak on 26/02/2020.
+//  Created by Patryk CieÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âºlak on 26/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
 #include "comms/AcousticModem.h"
 
 #include <algorithm>
+#include "entities/forcefields/Ocean.h"
 #include "BulletCollision/NarrowPhaseCollision/btRaycastCallback.h"
 #include "core/SimulationApp.h"
 #include "core/SimulationManager.h"
@@ -152,6 +153,9 @@ void AcousticModem::ProcessMessages()
             ackMsg->data = ackData;
             ackMsg->txPosition = GetDeviceFrame().getOrigin();
             ackMsg->travelled = msg->travelled;
+            ackMsg->propagationTime = msg->propagationTime;
+            ackMsg->outboundTime = msg->profiled ? msg->propagationTime : msg->travelled/SOUND_VELOCITY_WATER;
+            ackMsg->profiled = msg->profiled;
             txBuffer_.push_back(ackMsg);
         }
     }
@@ -173,7 +177,25 @@ void AcousticModem::InternalUpdate(Scalar dt)
         Vector3 dir = dO - sO;
         Scalar d = dir.length();
         
-        if(d <= SOUND_VELOCITY_WATER*dt) //Message reached?
+        auto* ocean = SimulationApp::GetApp()->GetSimulationManager()->GetOcean();
+        const bool profileActive = ocean && ocean->HasSoundSpeedProfile();
+        Scalar advance = SOUND_VELOCITY_WATER*dt;
+        auto& frame = *mIt->first;
+        if (profileActive)
+        {
+            // Recover the constant-speed prefix if a profile activates mid-flight.
+            if (!frame.profiled)
+            {
+                frame.propagationTime = frame.travelled/SOUND_VELOCITY_WATER;
+                frame.profiled = true;
+            }
+            const auto step = ocean->AdvanceSound(sO, dO, dt);
+            advance = step.first;
+            frame.propagationTime += step.second;
+        }
+        else if (frame.profiled)
+            frame.propagationTime += std::min(d/SOUND_VELOCITY_WATER, dt);
+        if(advance >= d)
         {
             mIt->first->travelled += d;
             dest->MessageReceived(mIt->first);
@@ -182,7 +204,7 @@ void AcousticModem::InternalUpdate(Scalar dt)
         else //Advance pulse
         {
             dir /= d; //Normalize direction
-            d = SOUND_VELOCITY_WATER * dt;
+            d = advance;
             mIt->second += dir * d;
             mIt->first->travelled += d;
             ++mIt;

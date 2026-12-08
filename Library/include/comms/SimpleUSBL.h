@@ -19,7 +19,7 @@
 //  SimpleUSBL.h
 //  Stonefish
 //
-//  Created by Patryk Cieślak on 25/02/2020.
+//  Created by Patryk CieÅ›lak on 25/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
@@ -71,6 +71,7 @@ namespace sf
         static std::unique_ptr<SimpleUSBL> Construct(std::string_view uniqueName, uint64_t deviceId, ConstructInfo& info);
     
     private:
+        Scalar receiverSoundSpeed_ {SOUND_VELOCITY_WATER};
         Scalar rangeRes_;
         Scalar angleRes_;
         std::normal_distribution<Scalar> noiseRange_;

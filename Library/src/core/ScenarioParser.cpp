@@ -637,6 +637,28 @@ bool ScenarioParser::ParseEnvironment(XMLElement* element)
         sm_->GetOcean()->SetWaterType(jerlov);
         sm_->GetOcean()->SetConditions(waterTemperature);
         
+        if (auto* profile = ocean->FirstChildElement("sound_speed_profile"))
+        {
+            std::vector<std::pair<Scalar, Scalar>> points;
+            for (auto* point = profile->FirstChildElement(); point; point = point->NextSiblingElement())
+            {
+                Scalar depth, speed;
+                if (std::string_view(point->Name()) != "point" ||
+                    point->QueryAttribute("depth", &depth) != XML_SUCCESS ||
+                    point->QueryAttribute("speed", &speed) != XML_SUCCESS)
+                {
+                    log.Print(MessageType::ERROR, "sound_speed_profile point %zu: expected a point with numeric depth and speed.", points.size()+1);
+                    return false;
+                }
+                points.emplace_back(depth, speed);
+            }
+            const auto error = sm_->GetOcean()->SetSoundSpeedProfile(std::move(points));
+            if (!error.empty())
+            {
+                log.Print(MessageType::ERROR, "sound_speed_profile: %s", error.c_str());
+                return false;
+            }
+        }
         //Particles
         bool particles = true;
         if((item = ocean->FirstChildElement("particles")) != nullptr)

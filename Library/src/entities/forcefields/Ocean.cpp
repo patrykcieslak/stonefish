@@ -152,6 +152,81 @@ float Ocean::GetDepth(const glm::vec3& point)
     }
 }
 
+std::string Ocean::SetSoundSpeedProfile(std::vector<std::pair<Scalar, Scalar>> points)
+{
+    if (points.empty()) return "expected at least one point";
+    Scalar previous = -1;
+    for (size_t i = 0; i < points.size(); ++i)
+    {
+        const auto& [depth, speed] = points[i];
+        if (!std::isfinite(depth) || depth < 0 || depth <= previous)
+            return "point " + std::to_string(i+1) + ": depth must be finite, nonnegative and strictly increasing";
+        if (!std::isfinite(speed) || speed <= 0)
+            return "point " + std::to_string(i+1) + ": speed must be finite and positive";
+        previous = depth;
+    }
+    soundSpeedProfile_ = std::move(points);
+    return {};
+}
+
+std::pair<Scalar, Scalar> Ocean::AdvanceSound(const Vector3& start, const Vector3& end, Scalar maxTime) const
+{
+    const Scalar length = (end-start).length();
+    if (length == 0) return {0, 0};
+    if (soundSpeedProfile_.empty())
+        return {std::min(length, SOUND_VELOCITY_WATER*maxTime), std::min(length/SOUND_VELOCITY_WATER, maxTime)};
+    const Scalar dz = end.z()-start.z();
+    const auto& profile = soundSpeedProfile_;
+    auto upperAt = [&](Scalar z) {
+        return std::upper_bound(profile.begin(), profile.end(), z,
+            [](Scalar depth, const auto& point) { return depth < point.first; });
+    };
+    auto interpolate = [&](Scalar z, auto upper) {
+        if (upper == profile.begin()) return upper->second;
+        const auto& lower = *std::prev(upper);
+        if (upper == profile.end()) return lower.second;
+        return lower.second + (upper->second-lower.second)*((z-lower.first)/(upper->first-lower.first));
+    };
+    auto upper = upperAt(start.z());
+    Scalar distance = 0, elapsed = 0, speed = interpolate(start.z(), upper);
+    if (dz == 0) return {std::min(length, speed*maxTime), std::min(length/speed, maxTime)};
+    // In a linear layer c(s)=c0+k*s. Integrate ds/c and invert only the last partial layer.
+    auto advance = [&](Scalar next, Scalar nextSpeed) {
+        const Scalar segment = next-distance;
+        const Scalar ratio = (nextSpeed-speed)/speed;
+        const Scalar duration = segment/speed * (ratio == 0 ? Scalar(1) : std::log1p(ratio)/ratio);
+        if (duration > maxTime-elapsed)
+        {
+            const Scalar remaining = maxTime-elapsed;
+            const Scalar exponent = ratio*speed*remaining/segment;
+            distance += speed*remaining*(exponent == 0 ? Scalar(1) : std::expm1(exponent)/exponent);
+            elapsed = maxTime;
+            return false;
+        }
+        distance = next;
+        elapsed += duration;
+        speed = nextSpeed;
+        return true;
+    };
+    // Start in the local layer and visit only boundaries reached during this tick.
+    if (dz > 0) {
+        while (upper != profile.end() && upper->first < end.z()) {
+            if (!advance(length*((upper->first-start.z())/dz), upper->second)) return {distance, elapsed};
+            ++upper;
+        }
+    } else {
+        while (upper != profile.begin()) {
+            const auto lower = std::prev(upper);
+            if (lower->first <= end.z()) break;
+            if (lower->first < start.z() &&
+                !advance(length*((lower->first-start.z())/dz), lower->second)) return {distance, elapsed};
+            upper = lower;
+        }
+    }
+    advance(length, interpolate(end.z(), upper));
+    return {distance, elapsed};
+}
+
 Scalar Ocean::GetDepth(const Vector3& point)
 {
     return Scalar(GetDepth(glm::vec3((GLfloat)point.getX(), (GLfloat)point.getY(), (GLfloat)point.getZ())));

@@ -19,7 +19,7 @@
 //  AcousticModem.h
 //  Stonefish
 //
-//  Created by Patryk Cieślak on 26/02/2020.
+//  Created by Patryk CieÃ…â€ºlak on 26/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
@@ -34,6 +34,9 @@ namespace sf
     {
         Vector3 txPosition;
         Scalar travelled;
+        Scalar propagationTime {0};
+        Scalar outboundTime {0};
+        bool profiled {false};
     };
     
     //! An abstract class representing an acoustic modem.

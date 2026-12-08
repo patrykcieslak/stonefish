@@ -19,10 +19,12 @@
 //  SimpleUSBL.cpp
 //  Stonefish
 //
-//  Created by Patryk Cieślak on 25/02/2020.
+//  Created by Patryk CieÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Âºlak on 25/02/2020.
 //  Copyright (c) 2020-2026 Patryk Cieslak. All rights reserved.
 //
 
+#include <cmath>
+#include "core/SimulationApp.h"
 #include "comms/SimpleUSBL.h"
 
 #include "core/DeviceFactory.h"
@@ -68,9 +70,13 @@ void SimpleUSBL::ProcessMessages()
             Transform dT = GetDeviceFrame();
             Vector3 dO = dT.getOrigin();
             Vector3 dir = GetDeviceFrame().getBasis().inverse() * ((cO - dO).normalized()); //Direction in device frame
-            Scalar slantRange = msg->travelled/Scalar(2); //Distance to node is hald of the full travelled distance
-            Scalar t = msg->timeStamp + slantRange/SOUND_VELOCITY_WATER;
+            const Scalar halfPath = msg->travelled/Scalar(2);
+            Scalar slantRange = msg->profiled ? receiverSoundSpeed_ * (msg->propagationTime/Scalar(2))
+                                             : halfPath * (receiverSoundSpeed_/SOUND_VELOCITY_WATER);
+            Scalar t = msg->timeStamp + (msg->profiled ? msg->outboundTime : halfPath/SOUND_VELOCITY_WATER);
             
+
+
             //Find ranging angles
             Scalar d = Vector3(dir.getX(), dir.getY(), Scalar(0)).length();
             Scalar hAngle = atan2(dir.getY(), dir.getX());
@@ -136,6 +142,7 @@ ConstructInfo SimpleUSBL::GetConstructInfo()
     node.attributes.insert({"min_vertical_fov", {ConstructInfoValueType::SCALAR, false}});
     node.attributes.insert({"max_vertical_fov", {ConstructInfoValueType::SCALAR, false}});
     node.attributes.insert({"range", {ConstructInfoValueType::SCALAR, false}});
+    node.attributes.insert({"receiver_sound_speed", {ConstructInfoValueType::SCALAR, true}});
     info.nodes.insert({"specs", node});
 
     // Connect
@@ -178,6 +185,17 @@ std::unique_ptr<SimpleUSBL> SimpleUSBL::Construct(std::string_view uniqueName, u
 
     // Construct
     std::unique_ptr<SimpleUSBL> comm = std::make_unique<SimpleUSBL>(uniqueName, deviceId, minVerticalFov, maxVerticalFov, range);    
+    const auto& calibration = info.nodes.at("specs").attributes.at("receiver_sound_speed");
+    if (calibration.valid)
+    {
+        const Scalar speed = std::get<Scalar>(calibration.value);
+        if (!std::isfinite(speed) || speed <= Scalar(0))
+        {
+            cWarning("SimpleUSBL receiver sound speed must be finite and positive.");
+            return nullptr;
+        }
+        comm->receiverSoundSpeed_ = speed;
+    }
     comm->Connect(std::get<int>(info.nodes.at("connect").attributes.at("device_id").value));
     
     // Optional
