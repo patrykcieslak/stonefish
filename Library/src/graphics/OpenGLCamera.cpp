@@ -729,7 +729,8 @@ void OpenGLCamera::DrawLDR(GLuint destinationFBO, bool updated)
             OpenGLState::BindFramebuffer(postprocessFBO_);
             GLenum renderBuffs[1] = {GL_COLOR_ATTACHMENT1};
             glDrawBuffers(1, renderBuffs);    
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+            //此处不使用模板缓冲，避免 Mesa D3D12 下清理模板导致设备移除
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             OpenGLState::Viewport(0, 0, viewportWidth_, viewportHeight_);
             shaders["tonemapping2"]->Use();
             shaders["tonemapping2"]->SetUniform("texSource", TEX_POSTPROCESS1);

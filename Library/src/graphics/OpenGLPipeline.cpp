@@ -583,7 +583,8 @@ void OpenGLPipeline::Render(SimulationManager* sim)
                 //Clear main framebuffer and setup camera
                 OpenGLState::BindFramebuffer(camera->GetRenderFbo());
                 camera->SetRenderBuffers(0, true, false);
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+                //不清理模板缓冲：Mesa D3D12 下对该 FBO 清理模板会导致设备移除
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
                 
                 camera->SetViewport();
                 content_->SetCurrentView(camera);

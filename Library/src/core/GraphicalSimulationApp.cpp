@@ -286,9 +286,13 @@ void GraphicalSimulationApp::InitializeSDL()
         console_->AppendMessage(textLines[i]);
     static_cast<OpenGLConsole*>(console_.get())->Init(windowW_, windowH_);
     
-    //Create loading thread
-    GraphicalSimulationThreadData* data = new GraphicalSimulationThreadData{*this};
-    loadingThread_ = SDL_CreateThread(GraphicalSimulationApp::RenderLoadingScreen, "loadingThread", data);
+    //Wayland 使用 EGL，同一窗口表面同一时刻只能绑定一个线程，跳过加载线程
+    const char* videoDriver = SDL_GetCurrentVideoDriver();
+    if(videoDriver == nullptr || std::string(videoDriver) != "wayland")
+    {
+        GraphicalSimulationThreadData* data = new GraphicalSimulationThreadData{*this};
+        loadingThread_ = SDL_CreateThread(GraphicalSimulationApp::RenderLoadingScreen, "loadingThread", data);
+    }
     
     //Look for joysticks
     int jcount = SDL_NumJoysticks();
@@ -1051,7 +1055,8 @@ int GraphicalSimulationApp::RenderLoadingScreen(void* data)
     GraphicalSimulationApp& app = static_cast<GraphicalSimulationThreadData*>(data)->app;
     
     //Make drawing in this thread possible
-    SDL_GL_MakeCurrent(app.window_, app.glLoadingContext_);  
+    if(SDL_GL_MakeCurrent(app.window_, app.glLoadingContext_) != 0)
+        return 0;
     
     //Render loading screen
     glClearColor(0.2f, 0.2f, 0.2f, 0.0f);
