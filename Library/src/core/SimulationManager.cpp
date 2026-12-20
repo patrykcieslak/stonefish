@@ -346,8 +346,9 @@ Contact* SimulationManager::AddContact(std::unique_ptr<Contact> cnt)
     if(cnt != nullptr)
     {
         contacts_.push_back(std::move(cnt));
-        EnableCollision(cnt->GetEntityA(), cnt->GetEntityB());
-        return contacts_.back().get();
+        Contact* contact = contacts_.back().get();
+        EnableCollision(contact->GetEntityA(), contact->GetEntityB());
+        return contact;
     }
     else
         return nullptr;
