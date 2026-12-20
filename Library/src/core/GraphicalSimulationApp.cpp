@@ -1007,13 +1007,16 @@ void GraphicalSimulationApp::StopSimulation()
 	selectedEntity_ = std::make_pair(nullptr, -1);
 	trackballCenter_ = nullptr;
     
-    if (autostep_ && simulationThread_ != nullptr)
+    JoinSimulationThread();
+}
+
+void GraphicalSimulationApp::JoinSimulationThread()
+{
+    if(simulationThread_ != nullptr)
     {
-        int status;
-        SDL_WaitThread(simulationThread_, &status);
+        SDL_WaitThread(simulationThread_, nullptr);
         simulationThread_ = nullptr;
     }
-
     physicsThreadPool_.reset();
 }
 
@@ -1032,6 +1035,16 @@ void GraphicalSimulationApp::StepSimulation()
 void GraphicalSimulationApp::CleanUp()
 {
     SimulationApp::CleanUp();
+    // Quit() can finish the main loop without going through StopSimulation().
+    JoinSimulationThread();
+
+    // The scenario needs the pipeline, and all GL owners need a current context.
+    GetSimulationManager()->DestroyScenario();
+    glPipeline_.reset();
+    gui_.reset();
+    console_.reset();
+    OpenGLPrinter::Destroy();
+    GLSLShader::Destroy();
     glDeleteQueries(2, timeQuery_.data());
 
     if(joystick_ != nullptr)
