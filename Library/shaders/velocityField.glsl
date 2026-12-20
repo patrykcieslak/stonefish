@@ -51,6 +51,8 @@ vec3 jet(vec3 p, vec3 c, float r, vec3 n, float vout)
     float r_ = 1.0/5.0 * (t + 5.0*r); //Jet angle is around 24 deg independent of conditions!
     if(d >= r_) 
         return vec3(0.0);
+    if(t == 0.0)
+        return d == 0.0 ? vout * n : vec3(0.0);
     
     //Calculate central velocity
     vec3 vmax = 10.0*r/(t + 5.0*r) * vout * n;  
@@ -109,6 +111,8 @@ vec3 thruster(vec3 p, vec3 c, float r, vec3 n, float vout)
     float r_ = 1.0/5.0 * (t + 5.0*r); //Jet angle is around 24 deg independent of conditions!
     if(d >= r_) 
         return vec3(0.0);
+    if(t == 0.0)
+        return d == 0.0 ? vout * n : vec3(0.0);
     
     //Calculate central velocity
     vec3 vmax = 10.0*r/(t + 5.0*r) * vout * n;  
