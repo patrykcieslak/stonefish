@@ -3,6 +3,9 @@ add_definitions(-DDATA_DIR_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/Data/\")
 add_executable(ConsoleTest ConsoleTest/main.cpp ConsoleTest/ConsoleTestManager.cpp)
 target_link_libraries(ConsoleTest Stonefish_test)
 
+add_executable(SphereAddedMassTest SphereAddedMassTest/main.cpp)
+target_link_libraries(SphereAddedMassTest Stonefish_test)
+
 add_executable(CameraTest CameraTest/main.cpp CameraTest/CameraTestManager.cpp)
 target_link_libraries(CameraTest Stonefish_test)
 

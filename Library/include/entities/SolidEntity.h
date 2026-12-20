@@ -387,6 +387,7 @@ namespace sf
         BodyFluidPosition CheckBodyFluidPosition(Ocean* ocn);
         void ComputeFluidDynamicsApprox(GeometryApproxType t);
         void ComputeSphericalApprox();
+        void ComputeSphericalApprox(Scalar radius);
         void ComputeCylindricalApprox();
         void ComputeEllipsoidalApprox();
         

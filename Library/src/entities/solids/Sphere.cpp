@@ -63,7 +63,8 @@ Sphere::Sphere(std::string_view uniqueName, PhysicsSettings phy, Scalar radius, 
     phyMesh_ = OpenGLContent::BuildSphere((GLfloat)r_);
     
     //Compute hydrodynamic properties
-    ComputeFluidDynamicsApprox( GeometryApproxType::SPHERE);
+    // The volume-corrected mesh vertices lie slightly outside the physical radius.
+    ComputeSphericalApprox(r_);
     //dragCoeff = Vector3(Scalar(0.47)*M_PI*radius*radius, Scalar(0.47)*M_PI*radius*radius, Scalar(0.47)*M_PI*radius*radius);
 }
 

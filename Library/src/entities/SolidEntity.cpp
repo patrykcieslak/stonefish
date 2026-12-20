@@ -724,20 +724,17 @@ void SolidEntity::ComputeSphericalApprox()
     std::vector<Vector3> x = GetMeshVertices();
     if(x.size() < 2)
         return;
-    for(size_t i=0; i<x.size(); ++i)
-        x[i] = T_CG2C_ * x[i] - P_CB_;
-    
-    Scalar r(0);
-    for(size_t i=0; i<x.size(); ++i)
-    {
-        Scalar rc = x[i].length2();
-        if(rc > r)
-            r = rc;
-    }
-    
+    Scalar radiusSquared(0);
+    for(const Vector3& vertex : x)
+        radiusSquared = btMax(radiusSquared, (T_CG2C_ * vertex - P_CB_).length2());
+    ComputeSphericalApprox(btSqrt(radiusSquared));
+}
+
+void SolidEntity::ComputeSphericalApprox(Scalar r)
+{
     fdApproxType_ =  GeometryApproxType::SPHERE;
     fdApproxParams_.resize(1);
-    fdApproxParams_[0] = btSqrt(r);
+    fdApproxParams_[0] = r;
     
     Scalar rho = Scalar(1000);
     Ocean* ocn;
