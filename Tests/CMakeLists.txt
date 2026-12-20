@@ -6,6 +6,9 @@ target_link_libraries(ConsoleTest Stonefish_test)
 add_executable(CameraTest CameraTest/main.cpp CameraTest/CameraTestManager.cpp)
 target_link_libraries(CameraTest Stonefish_test)
 
+add_executable(CylinderAddedInertiaTest CylinderAddedInertiaTest/main.cpp)
+target_link_libraries(CylinderAddedInertiaTest Stonefish_test)
+
 add_executable(FallingTest FallingTest/main.cpp FallingTest/FallingTestApp.cpp FallingTest/FallingTestManager.cpp)
 target_link_libraries(FallingTest Stonefish_test)
 
