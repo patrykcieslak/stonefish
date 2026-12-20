@@ -831,7 +831,8 @@ void SolidEntity::ComputeCylindricalApprox()
     Scalar m1 = rho*M_PI*fdApproxParams_[0]*fdApproxParams_[0]; //Parallel to axis
     Scalar m2 = rho*M_PI*fdApproxParams_[0]*fdApproxParams_[0]*fdApproxParams_[1]; //Perpendicular to axis
     Scalar I1 = Scalar(0);
-    Scalar I2 = Scalar(1)/Scalar(12)*M_PI*rho*fdApproxParams_[1]*fdApproxParams_[1]*btPow(fdApproxParams_[0], Scalar(3));
+    // Integrate the uniformly distributed transverse added mass about the midpoint.
+    Scalar I2 = m2*fdApproxParams_[1]*fdApproxParams_[1]/Scalar(12);
     
     aMass_ = T_CG2H_.getBasis() * Vector3(m2, m2, m1);
     aMass_ = Vector3(btFabs(aMass_.getX()), btFabs(aMass_.getY()), btFabs(aMass_.getZ()));
