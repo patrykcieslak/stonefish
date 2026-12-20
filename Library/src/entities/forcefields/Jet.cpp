@@ -64,6 +64,9 @@ Vector3 Jet::GetVelocityAtPoint(const Vector3& p) const
     //Calculate radius at point
     Scalar r = Scalar(1)/Scalar(5)*(t + Scalar(5)*r_); //Jet angle is around 24 deg independent of conditions!
     if(d >= r) return Vector3(0,0,0);
+    // The Gaussian has zero width on the outlet plane.
+    if(t == Scalar(0))
+        return d == Scalar(0) ? vout_ * n_ : Vector3(0,0,0);
     
     //Calculate central velocity
     Vector3 vmax = Scalar(10)*r_/(t + Scalar(5)*r_) * vout_ * n_;  
