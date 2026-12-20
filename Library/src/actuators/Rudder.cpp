@@ -97,21 +97,25 @@ void Rudder::Update(Scalar dt)
         Vector3 relPos = rudderTrans.getOrigin() - solidTrans.getOrigin();
 
         Ocean* ocn = SimulationApp::GetApp()->GetSimulationManager()->GetOcean();
+        if(ocn == nullptr || !ocn->IsInsideFluid(rudderTrans.getOrigin()))
+        {
+            dragV_ = V0();
+            liftV_ = V0();
+            return;
+        }
 
         Vector3 absVel = attach_->GetLinearVelocityInLocalPoint(relPos);
         Vector3 fluidVel = ocn->GetFluidVelocity(rudderTrans.getOrigin());
         Vector3 velocity = rudderTrans.getBasis().transpose()*(absVel - fluidVel);
 
-        Scalar angle = atan2(velocity.getY(), velocity.getX());
-
-        // If rudder facing velocity, reverse equations
-        if (fabs(angle) > .5*M_PI)
+        // Purely spanwise flow has no angle of attack or lift direction.
+        Vector3 liftDir = Vector3(0., 0., -1.).cross(velocity);
+        if(liftDir.length2() > Scalar(0))
         {
-            angle = atan2(-velocity.getY(), -velocity.getX());
-        }
+            Scalar angle = atan2(velocity.getY(), velocity.getX());
+            if (fabs(angle) > .5*M_PI)
+                angle = atan2(-velocity.getY(), -velocity.getX());
 
-        if(ocn != nullptr && ocn->IsInsideFluid(rudderTrans.getOrigin()) && !velocity.isZero())
-        {
             // Calculate quadratic approximations for lift and drag
 
             // Equations from:
@@ -140,10 +144,7 @@ void Rudder::Update(Scalar dt)
             dragV_ = -velocity;
             dragV_.normalize() *= drag;
 
-            // Lift is restricted to XY plane
-            // liftV = (-vy, vx, 0)
-            liftV_ = Vector3(0., 0., -1.).cross(velocity);
-            liftV_.normalize() *= lift;
+            liftV_ = liftDir.normalized() * lift;
 
             // if angle greater than stall -> no lift
             if (fabs(angle) > stallAngle_)
