@@ -280,9 +280,10 @@ std::vector<Renderable> Ocean::Render(const std::vector<std::unique_ptr<Actuator
     glOceanCurrentsUBOData_.gravity = glm::vec3(0.f,0.f,9.81f);
     glOceanCurrentsUBOData_.numCurrents = 0;
 
+    // Currents and thruster wakes share the same fixed-size GPU buffer.
     if(velocityFieldsEnabled_)
     {
-        for(size_t i=0; i<velocityFields_.size(); ++i)
+        for(size_t i=0; i<velocityFields_.size() && glOceanCurrentsUBOData_.numCurrents < MAX_OCEAN_CURRENTS; ++i)
             if(velocityFields_[i]->IsEnabled())
             {
                 std::vector<Renderable> citems = velocityFields_[i]->Render(glOceanCurrentsUBOData_.currents[glOceanCurrentsUBOData_.numCurrents]);
@@ -291,7 +292,7 @@ std::vector<Renderable> Ocean::Render(const std::vector<std::unique_ptr<Actuator
             }
     }
     
-    for(size_t i=0; i<act.size(); ++i)
+    for(size_t i=0; i<act.size() && glOceanCurrentsUBOData_.numCurrents < MAX_OCEAN_CURRENTS; ++i)
         if (act[i]->GetType() == ActuatorType::LINK 
             && static_cast<LinkActuator*>(act[i].get())->GetLinkActuatorType() == LinkActuatorType::THRUSTER)
         {
