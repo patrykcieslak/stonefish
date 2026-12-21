@@ -24,6 +24,9 @@ target_link_libraries(SlidingTest Stonefish_test)
 add_executable(UnderwaterTest UnderwaterTest/main.cpp UnderwaterTest/UnderwaterTestApp.cpp UnderwaterTest/UnderwaterTestManager.cpp)
 target_link_libraries(UnderwaterTest Stonefish_test)
 
+add_executable(VelocityFieldFrameTest VelocityFieldFrameTest/main.cpp)
+target_link_libraries(VelocityFieldFrameTest Stonefish_test)
+
 add_executable(FluidDynamicsTest FluidDynamicsTest/main.cpp FluidDynamicsTest/FluidDynamicsTestManager.cpp)
 target_link_libraries(FluidDynamicsTest Stonefish_test)
 
