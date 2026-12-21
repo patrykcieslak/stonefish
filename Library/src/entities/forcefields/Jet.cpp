@@ -83,10 +83,7 @@ std::vector<Renderable> Jet::Render(VelocityFieldUBO& ubo)
     ubo.type = 1;
 
     //Model matrix
-    glm::vec3 z_(n_.x(), n_.y(), n_.z());
-    glm::vec3 x_(-n_.y(), n_.x(), n_.z());
-    glm::vec3 y_ = glm::cross(z_,x_);
-    glm::mat4 model(glm::vec4(x_, 0.f), glm::vec4(y_, 0.f), glm::vec4(z_, 0.f), glm::vec4(c_.x(), c_.y(), c_.z(), 1));    
+    const glm::mat4 model = FlowFrame(c_, n_);
     
     //Orifice
     Renderable orifice;

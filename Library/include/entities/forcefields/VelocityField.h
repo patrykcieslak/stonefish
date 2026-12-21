@@ -62,6 +62,10 @@ namespace sf
         //! A method returning the type of the velocity field.
         virtual VelocityFieldType GetType() const = 0;
 
+    protected:
+        //! Build a model matrix with local Z aligned to the unit flow direction.
+        static glm::mat4 FlowFrame(const Vector3& origin, const Vector3& direction);
+
     private:
         bool enabled_;
     };

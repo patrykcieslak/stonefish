@@ -32,6 +32,16 @@ VelocityField::VelocityField() : enabled_(true)
 {
 }
 
+glm::mat4 VelocityField::FlowFrame(const Vector3& origin, const Vector3& direction)
+{
+    Vector3 x, y;
+    btPlaneSpace1(direction, x, y);
+    return glm::mat4(glm::vec4(glVectorFromVector(x), 0.f),
+                     glm::vec4(glVectorFromVector(y), 0.f),
+                     glm::vec4(glVectorFromVector(direction), 0.f),
+                     glm::vec4(glVectorFromVector(origin), 1.f));
+}
+
 void VelocityField::SetEnabled(bool en)
 {
     enabled_ = en;
