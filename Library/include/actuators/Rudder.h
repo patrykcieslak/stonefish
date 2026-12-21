@@ -39,7 +39,7 @@ namespace sf
          \param rudder a pointer to a rigid body representing the rudder
          \param area the area of the rudder [m^2]
          \param liftCoeff the lift coefficient
-         \param dragCoeff the drag coefficient
+         \param dragCoeff the optional zero-lift profile drag coefficient
          \param stallAngle the angle of attack above which lift ceases to be generated [rad]
          \param maxAngle the maximum angle of the rudder [rad]
          \param inverted a flag to indicate if the setpoint is inverted (positive value results in left-handed rotation)
@@ -67,6 +67,9 @@ namespace sf
 
         //! A method returning the angular position of the rudder [rad]
         Scalar GetAngle() const;
+
+        //! Enable profile drag (off by default). Returns false for an invalid coefficient.
+        bool SetProfileDragEnabled(bool enabled);
         
         //! A method returning type of link actuator.
         LinkActuatorType GetLinkActuatorType() const override;
@@ -90,6 +93,7 @@ namespace sf
         Scalar maxAngularRate_;
         std::unique_ptr<SolidEntity> rudder_;
         bool inv_;
+        bool profileDrag_ = false;
         
         //States
         Scalar theta_;

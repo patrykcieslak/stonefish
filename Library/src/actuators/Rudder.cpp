@@ -24,6 +24,7 @@
 //
 
 #include "actuators/Rudder.h"
+#include <cmath>
 
 #include "core/SimulationApp.h"
 #include "core/SimulationManager.h"
@@ -73,6 +74,14 @@ Scalar Rudder::GetSetpoint() const
 Scalar Rudder::GetAngle() const
 {
     return theta_;
+}
+
+bool Rudder::SetProfileDragEnabled(bool enabled)
+{
+    if(enabled && (!std::isfinite(dragCoeff_) || dragCoeff_ < Scalar(0)))
+        return false;
+    profileDrag_ = enabled;
+    return true;
 }
 
 void Rudder::Update(Scalar dt)
@@ -135,6 +144,8 @@ void Rudder::Update(Scalar dt)
 
             // Equation 3.2.21
             Scalar drag = angle * du2 * X;
+            if(profileDrag_)
+                drag += Scalar(0.5) * area_ * rho * dragCoeff_ * velocity.length2();
 
             // Drag is opposite to velocity
             dragV_ = -velocity;
@@ -211,6 +222,7 @@ ConstructInfo Rudder::GetConstructInfo()
     // Specs
     node.optional = false;
     node.attributes.insert({"drag_coeff", {ConstructInfoValueType::SCALAR, false}});
+    node.attributes.insert({"profile_drag", {ConstructInfoValueType::BOOL, true}});
     node.attributes.insert({"lift_coeff", {ConstructInfoValueType::SCALAR, false}});
     node.attributes.insert({"area", {ConstructInfoValueType::SCALAR, false}});
     node.attributes.insert({"max_angle", {ConstructInfoValueType::SCALAR, false}});
@@ -282,7 +294,11 @@ std::unique_ptr<Rudder> Rudder::Construct(std::string_view uniqueName, Construct
     std::unique_ptr<Polyhedron> rudder = std::make_unique<Polyhedron>(std::string(uniqueName) + std::string("/Rudder"), phy, GetFullPath(std::string(meshFilename)), 
         meshScale, meshOrigin, materialName, lookName);
         
-    return std::make_unique<Rudder>(uniqueName, std::move(rudder), area, liftCoeff, dragCoeff, stallAngle, maxAngle, inverted, maxAngularRate);
+    auto actuator = std::make_unique<Rudder>(uniqueName, std::move(rudder), area, liftCoeff, dragCoeff, stallAngle, maxAngle, inverted, maxAngularRate);
+    const auto& profile = info.nodes.at("specs").attributes.at("profile_drag");
+    if(profile.valid && !actuator->SetProfileDragEnabled(std::get<bool>(profile.value)))
+        return nullptr;
+    return actuator;
 }
 
 REGISTER_ACTUATOR("rudder", Rudder)
