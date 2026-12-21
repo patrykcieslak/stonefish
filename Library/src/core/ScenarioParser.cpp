@@ -60,6 +60,7 @@
 #include "graphics/OpenGLDataStructs.h"
 #include "utils/SystemUtil.hpp"
 #include "tinyexpr.h"
+#include <cmath>
 #include <sstream>
 #include <dlfcn.h>
 
@@ -903,8 +904,20 @@ std::unique_ptr<VelocityField> ScenarioParser::ParseVelocityField(XMLElement* el
             log.Print(MessageType::WARNING, "Velocity definition of jet velocity field missing - skipping.");
             return nullptr;
         }
-        Vector3 dir = v.normalized();
-        return std::make_unique<Jet>(c, dir, radius, v.norm());
+        const Scalar speed = v.norm();
+        if(!std::isfinite(c.x()) || !std::isfinite(c.y()) || !std::isfinite(c.z())
+            || !std::isfinite(radius) || radius <= 0)
+        {
+            log.Print(MessageType::WARNING, "Invalid jet center or outlet radius - skipping.");
+            return nullptr;
+        }
+        // Jet normalizes the velocity vector to obtain the flow direction.
+        if(!std::isfinite(speed) || speed < SIMD_EPSILON)
+        {
+            log.Print(MessageType::WARNING, "Jet velocity must have a finite, nonzero magnitude - skipping.");
+            return nullptr;
+        }
+        return std::make_unique<Jet>(c, v, radius, speed);
     }
     else
     {

@@ -75,6 +75,10 @@ The ocean definitions have to be placed inside the environment node of the scena
         </current>
     </ocean>
 
+For a jet current or wind, specify a finite center, a positive finite outlet radius and a velocity
+with a finite magnitude large enough to define a direction. The parser skips invalid jets with a
+warning. A uniform field can still specify zero velocity.
+
 The following lines of code can be used to achieve the same:
 
 .. code-block:: cpp
