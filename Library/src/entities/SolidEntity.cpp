@@ -34,6 +34,7 @@
 #include "entities/forcefields/Atmosphere.h"
 #include <iostream>
 #include <algorithm>
+#include <cmath>
 
 namespace sf
 {
@@ -1023,16 +1024,32 @@ void SolidEntity::ComputeEllipsoidalApprox()
 
 Scalar SolidEntity::LambKFactor(Scalar r1, Scalar r2)
 {
-    Scalar e = Scalar(1) - r2*r2/r1;
-    Scalar elog = (Scalar(1)+e)/(Scalar(1)-e);
-    
-    if(elog > Scalar(0))
+    if(r1 <= 0 || r2 <= 0)
+        return Scalar(0);
+
+    // Lamb, Hydrodynamics, Art. 114. The axial factor is L/(1-L), L = alpha_0/2.
+    const double ratio = double(r1) / double(r2);
+    double L;
+    if(std::abs(ratio - 1.0) < 1e-4)
     {
-        Scalar alpha0 = Scalar(2)*(Scalar(1)-e*e)/(e*e) * (Scalar(0.5)*btLog((Scalar(1)+e)/(Scalar(1)-e)) - e);
-        return alpha0/(Scalar(2)-alpha0);
+        // Expand the ellipsoid integral about the sphere to avoid cancellation.
+        const double s = 1.0 - ratio*ratio;
+        L = 1.0/3.0 + s * (2.0/15.0 + s * 8.0/105.0);
     }
-    else 
-        return Scalar(1);
+    else if(ratio > 1.0)
+    {
+        const double b = 1.0 / ratio;
+        const double e = std::sqrt(1.0 - b*b);
+        L = b*b * (std::acosh(ratio) - e) / (e*e*e);
+    }
+    else
+    {
+        // Evaluate 1-L directly for a thin oblate spheroid.
+        const double e = std::sqrt(1.0 - ratio*ratio);
+        const double complement = ratio * (std::acos(ratio) / e - ratio) / (e*e);
+        return Scalar(1.0 / complement - 1.0);
+    }
+    return Scalar(L / (1.0 - L));
 }
 
 void SolidEntity::BuildGraphicalObject()

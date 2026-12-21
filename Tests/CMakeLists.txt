@@ -41,3 +41,6 @@ target_link_libraries(LinkSensorPlugin PRIVATE Stonefish_test)
 
 add_library(LinkActuatorPlugin SHARED ParserTest/LinkActuatorPlugin.cpp)
 target_link_libraries(LinkActuatorPlugin PRIVATE Stonefish_test)
+
+add_executable(SpheroidFactorTest SpheroidFactorTest/main.cpp)
+target_link_libraries(SpheroidFactorTest Stonefish_test)
