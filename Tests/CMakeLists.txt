@@ -21,6 +21,9 @@ target_link_libraries(JointsTest Stonefish_test)
 add_executable(SlidingTest SlidingTest/main.cpp SlidingTest/SlidingTestApp.cpp SlidingTest/SlidingTestManager.cpp)
 target_link_libraries(SlidingTest Stonefish_test)
 
+add_executable(RudderProfileDragTest RudderProfileDragTest/main.cpp)
+target_link_libraries(RudderProfileDragTest Stonefish_test)
+
 add_executable(UnderwaterTest UnderwaterTest/main.cpp UnderwaterTest/UnderwaterTestApp.cpp UnderwaterTest/UnderwaterTestManager.cpp)
 target_link_libraries(UnderwaterTest Stonefish_test)
 
