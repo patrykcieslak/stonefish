@@ -70,11 +70,13 @@ namespace sf
         
         //! A method used to set standard deviation of the measurement
         /*!
-         \param sd the value of the standard deviation
+         \param sd the standard deviation, or zero to disable noise
          */
         void SetStdDev(Scalar sd)
         {
-            if(sd > Scalar(0))
+            if(sd == Scalar(0))
+                stdDev = Scalar(0);
+            else if(sd > Scalar(0))
             {
                 stdDev = sd;
                 noise = std::normal_distribution<Scalar>(Scalar(0), stdDev);
