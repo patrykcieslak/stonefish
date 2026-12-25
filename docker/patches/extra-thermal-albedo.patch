@@ -1,0 +1,27 @@
+--- a/Library/shaders/materialT.frag
++++ b/Library/shaders/materialT.frag
+@@ -51,7 +51,7 @@
+ 	vec3 P = fragPos.xyz/fragPos.w;
+ 	vec3 N = normalize(normal);
+ 	vec3 toEye = normalize(eyePos - P);
+-	vec4 absorption = vec4(clamp(1.0 - color.rgb, 1.0, 0.001), 1.0);
++	vec4 absorption = vec4(clamp(1.0 - color.rgb, 0.001, 1.0), 1.0);
+ 	
+ 	//Ambient
+ 	vec3 center = vec3(0.0, 0.0, planetRadiusInUnits);
+--- a/Library/shaders/materialTUv.frag
++++ b/Library/shaders/materialTUv.frag
+@@ -60,11 +60,11 @@
+ 	vec3 N = normalize(normal);
+ 	vec3 toEye = normalize(eyePos - P);
+ 	
+-	vec4 absorption = vec4(clamp(1.0 - color.rgb, 1.0, 0.001), 1.0);
++	vec4 absorption = vec4(clamp(1.0 - color.rgb, 0.001, 1.0), 1.0);
+ 	if(enableAlbedoTex)
+ 	{
+ 		vec4 texColor = texture(texAlbedo, texCoord);
+-		absorption = vec4(clamp(1.0 - mix(color.rgb, texColor.rgb, color.a), 1.0, 0.001), 1.0);
++		absorption = vec4(clamp(1.0 - mix(color.rgb, texColor.rgb, color.a), 0.001, 1.0), 1.0);
+ 	}
+ 	if(enableNormalTex)
+ 	{

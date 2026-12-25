@@ -1,0 +1,22 @@
+--- a/Library/src/entities/SolidEntity.cpp
++++ b/Library/src/entities/SolidEntity.cpp
+@@ -1666,8 +1666,7 @@
+             
+             if(vc_n < -1e-12f) //If liquid is approaching the surface
+             {
+-                GLfloat vmag2 = glm::length2(vc);
+-                glm::vec3 quadratic = vc * sqrtf(vmag2) * -vc_n * A;
++                glm::vec3 quadratic = vc * -vc_n * A; //|vc| * projected area * vc
+                 Fdq += quadratic;
+                 Tdq += glm::cross(fc - p, quadratic);
+             }
+@@ -1774,8 +1773,7 @@
+         
+         if(vc_n < -1e-12f) //If liquid is approaching the surface
+         {
+-            GLfloat vmag2 = glm::length2(vc);
+-            glm::vec3 quadratic = vc * sqrtf(vmag2) * -vc_n * A;
++            glm::vec3 quadratic = vc * -vc_n * A; //|vc| * projected area * vc
+             Fdq += quadratic;
+             Tdq += glm::cross(fc - p, quadratic);
+         }
