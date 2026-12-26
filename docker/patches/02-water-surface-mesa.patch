@@ -1,0 +1,30 @@
+--- a/Library/shaders/oceanSurface.frag
++++ b/Library/shaders/oceanSurface.frag
+@@ -25,6 +25,12 @@
+ 
+ #version 330
+ 
++//Not used here, but lighting.frag refers to it and Mesa needs a definition
++vec3 ShadingModel(vec3 N, vec3 V, vec3 L, vec3 Lcolor, vec3 albedo)
++{
++	return vec3(0.0);
++}
++
+ in vec4 fragPos;
+ in float logz;
+ 
+--- a/Library/shaders/oceanSurfaceTemp.frag
++++ b/Library/shaders/oceanSurfaceTemp.frag
+@@ -25,6 +25,12 @@
+ 
+ #version 330
+ 
++//Not used here, but lighting.frag refers to it and Mesa needs a definition
++vec3 ShadingModel(vec3 N, vec3 V, vec3 L, vec3 Lcolor, vec3 albedo)
++{
++	return vec3(0.0);
++}
++
+ in vec4 fragPos;
+ in float logz;
+ 

@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.10)
+project(StonefishPaperChecks CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+find_package(Stonefish REQUIRED)
+set(REPO "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "Stonefish source tree (for Tests/CameraTest and Tests/Data)")
+
+add_executable(physics_checks physics_checks.cpp)
+target_link_libraries(physics_checks Stonefish::Stonefish)
+
+# The scene of the authors' CameraTest, once with the canyon and once with the boat (thermal camera)
+foreach(variant canyon thermal)
+    add_executable(sensor_checks_${variant} sensor_checks.cpp ${REPO}/Tests/CameraTest/CameraTestManager.cpp)
+    target_include_directories(sensor_checks_${variant} PRIVATE ${REPO}/Tests/CameraTest)
+    target_compile_definitions(sensor_checks_${variant} PRIVATE DATA_DIR_PATH=\"${REPO}/Tests/Data/\")
+    target_link_libraries(sensor_checks_${variant} Stonefish::Stonefish)
+endforeach()
+target_compile_definitions(sensor_checks_thermal PRIVATE TEST_THERMAL_CAMERA)
+
+install(TARGETS physics_checks sensor_checks_canyon sensor_checks_thermal RUNTIME DESTINATION bin)

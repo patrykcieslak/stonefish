@@ -1,0 +1,11 @@
+--- a/Library/src/sensors/VisionSensor.cpp
++++ b/Library/src/sensors/VisionSensor.cpp
+@@ -64,7 +64,7 @@ void VisionSensor::GetSensorVelocity(Vector3& linear, Vector3& angular) const
+ {
+     if(attach_ != nullptr && attach_->GetType() != EntityType::STATIC)
+     {
+-        linear = ((MovingEntity*)attach_)->GetLinearVelocity();
++        linear = ((MovingEntity*)attach_)->GetLinearVelocityInLocalPoint(GetSensorFrame().getOrigin() - ((MovingEntity*)attach_)->GetCgTransform().getOrigin());
+         angular = ((MovingEntity*)attach_)->GetAngularVelocity();
+     }
+     else 

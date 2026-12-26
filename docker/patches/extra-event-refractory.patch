@@ -1,0 +1,11 @@
+--- a/Library/shaders/event.comp
++++ b/Library/shaders/event.comp
+@@ -85,7 +85,7 @@ void main()
+                     ||(polC < 0.0 && ct < it && ct >= itdt))
+                 {
+                     int edt = int(round((ct-it)/(itdt-it)*dT)) + 1; // Event time (+1 to reserve time==0 for no events)
+-                    if(lastEventTime == 0 || edt + sinceLastEvent - lastT >= Tr) // Check if time difference larger than refractory period
++                    if((lastEventTime == 0 && lastT == 0) || edt + sinceLastEvent - lastT >= Tr) // Check if time difference larger than refractory period
+                     {
+                         ivec4 event;
+                         event.z = 0;
